@@ -25,6 +25,7 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader
 
 from fusedbev3d.config import Config
+from fusedbev3d.data.augment import augment_batch
 from fusedbev3d.data.registry import build_dataset
 from fusedbev3d.data.synth import collate_fn
 from fusedbev3d.models.fusedbev3d import FusedBEV3D, normalize_modalities
@@ -95,6 +96,13 @@ def batch_to_device(batch: dict[str, Any], device: torch.device) -> dict[str, An
         else:
             out[key] = value
     return out
+
+
+def _to_device(value: Any, device: torch.device) -> Any:
+    """Move a nested dictionary of tensors to ``device``."""
+    if isinstance(value, dict):
+        return {k: _to_device(v, device) for k, v in value.items()}
+    return value.to(device)
 
 
 def build_dataloaders(
@@ -296,8 +304,10 @@ def train(cfg: Config, num_scenes: int | None = None, verbose: bool = True) -> d
             train_loader.sampler.set_epoch(epoch)
         running, seen = 0.0, 0
         for batch in train_loader:
+            if cfg.data.augment:
+                batch = augment_batch(batch)
+            targets = _to_device(targets_from_batch(batch, cfg.grid, cfg.model.num_classes), device)
             batch = batch_to_device(batch, device)
-            targets = targets_from_batch(batch, cfg.grid, cfg.model.num_classes)
             optimizer.zero_grad(set_to_none=True)
             with torch.amp.autocast("cuda", enabled=use_amp):
                 outputs = model(batch)

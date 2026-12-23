@@ -95,6 +95,7 @@ class ModelConfig:
 
     Attributes:
         num_classes: Number of object classes (car, pedestrian, cyclist).
+        point_features: Columns per lidar point (nuScenes adds the sweep age).
         pillar_feat: Output channels of the PointPillars branch.
         max_points_per_pillar: Point cap per pillar (rest are dropped, like PointPillars).
         max_pillars: Pillar cap (0 == keep every occupied pillar).
@@ -111,6 +112,7 @@ class ModelConfig:
     num_classes: int = 3
     class_names: tuple[str, ...] = ("car", "pedestrian", "cyclist")
 
+    point_features: int = 4
     pillar_feat: int = 64
     max_points_per_pillar: int = 32
     max_pillars: int = 0
@@ -150,6 +152,9 @@ class DataConfig:
         camera_fov: Horizontal field of view of every camera in degrees.
         occupancy_range: Range (metres) out to which free space is carved.
         cache_dir: Directory for materialised split caches.
+        augment: Random flips, rotation and scaling of the training scenes.
+        lidar_sweeps: Lidar sweeps aggregated per nuScenes sample.
+        num_cameras: nuScenes cameras to load (3 = front only, 6 = all around).
         dataroot: nuScenes data root (only used by the nuScenes adapter).
         version: nuScenes version string.
     """
@@ -178,6 +183,9 @@ class DataConfig:
     occupancy_step: float = 0.35
     cache_dir: str = "data/cache"
 
+    augment: bool = False
+    lidar_sweeps: int = 10
+    num_cameras: int = 6
     dataroot: str | None = None
     version: str = "v1.0-mini"
 

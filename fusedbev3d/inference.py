@@ -24,7 +24,7 @@ from fusedbev3d.eval.tracking import evaluate_tracking
 from fusedbev3d.models.fusedbev3d import normalize_modalities
 from fusedbev3d.tracking.tracker import Greedy3DTracker
 
-__all__ = ["make_loader", "predict_split", "track_split", "evaluate_model"]
+__all__ = ["make_loader", "predict_split", "track_in_global_frame", "track_split", "evaluate_model"]
 
 DEFAULT_TRACKER: dict[str, Any] = {
     "max_age": 2,
@@ -134,6 +134,62 @@ def predict_split(
         "ms_per_frame": ms,
         "modalities": list(mods) if mods else list(model.modalities),
     }
+
+
+def _move_boxes(boxes: np.ndarray, pose: np.ndarray) -> np.ndarray:
+    """Apply a rigid ``(4, 4)`` pose to ``x y z l w h yaw vx vy`` boxes."""
+    out = np.array(boxes, dtype=np.float64).reshape(-1, 9)
+    rotation = pose[:3, :3]
+    heading = np.stack([np.cos(out[:, 6]), np.sin(out[:, 6]), np.zeros(len(out))], 1) @ rotation.T
+    velocity = np.concatenate([out[:, 7:9], np.zeros((len(out), 1))], 1) @ rotation.T
+    out[:, :3] = out[:, :3] @ rotation.T + pose[:3, 3]
+    out[:, 6] = np.arctan2(heading[:, 1], heading[:, 0])
+    out[:, 7:9] = velocity[:, :2]
+    return out
+
+
+def track_in_global_frame(
+    predictions: Sequence[dict[str, Any]],
+    frames: Sequence[dict[str, Any]],
+    score_threshold: float = 0.05,
+    **tracker_kwargs: Any,
+) -> list[dict[str, Any]]:
+    """Track detections of a moving ego vehicle.
+
+    The tracker assumes constant velocity, which only holds in a fixed frame, so boxes are
+    moved to the global frame for tracking and back afterwards.
+
+    Args:
+        predictions: Per-frame output of :func:`predict_split`.
+        frames: Matching dataset frames with ``scene_id`` and ``global_from_ego``.
+        score_threshold: Minimum score of a detection fed to the tracker.
+        **tracker_kwargs: Tracker overrides.
+
+    Returns:
+        Per-frame predictions with ``track_ids``, in the ego frame.
+    """
+    tracker = Greedy3DTracker(**({**DEFAULT_TRACKER, "report_threshold": 0.0} | tracker_kwargs))
+    scene = None
+    out = []
+    for pred, frame in zip(predictions, frames, strict=True):
+        if frame["scene_id"] != scene:
+            tracker.reset()
+            scene = frame["scene_id"]
+        pose = frame["global_from_ego"]
+        keep = pred["scores"] >= score_threshold
+        tracks = tracker.update(
+            _move_boxes(pred["boxes"][keep], pose), pred["scores"][keep], pred["classes"][keep]
+        )
+        boxes = np.array([t["box"][:9] for t in tracks]).reshape(-1, 9)
+        out.append(
+            {
+                "boxes": _move_boxes(boxes, np.linalg.inv(pose)),
+                "scores": np.array([t["score"] for t in tracks]),
+                "classes": np.array([t["class_id"] for t in tracks], dtype=np.int64),
+                "track_ids": np.array([t["track_id"] for t in tracks], dtype=np.int64),
+            }
+        )
+    return out
 
 
 def track_split(

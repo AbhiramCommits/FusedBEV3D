@@ -14,7 +14,7 @@ __all__ = ["CenterHead", "OccupancyHead", "sigmoid_focal_loss", "REG_LAYOUT"]
 
 #: Slice layout of the ``reg_channels`` regression map.
 REG_LAYOUT: dict[str, slice] = {
-    "offset": slice(0, 2),  # sub-pixel x, y offset in cells
+    "offset": slice(0, 2),  # x, y offset from the cell corner, in cells
     "z": slice(2, 3),  # centre height in metres
     "dims": slice(3, 6),  # log length, width, height
     "rot": slice(6, 8),  # sin(yaw), cos(yaw)
@@ -120,8 +120,8 @@ class CenterHead(nn.Module):
         rot = self._gather(reg[:, REG_LAYOUT["rot"]], py, px, ww)
         vel = self._gather(reg[:, REG_LAYOUT["vel"]], py, px, ww)
 
-        x = (px.to(reg.dtype) + 0.5 + off[..., 0]) * grid.voxel_size + grid.x_range[0]
-        y = (py.to(reg.dtype) + 0.5 + off[..., 1]) * grid.voxel_size + grid.y_range[0]
+        x = (px.to(reg.dtype) + off[..., 0]) * grid.voxel_size + grid.x_range[0]
+        y = (py.to(reg.dtype) + off[..., 1]) * grid.voxel_size + grid.y_range[0]
         dims = torch.exp(dims.clamp(-3.0, 3.0))
         yaw = torch.atan2(rot[..., 0], rot[..., 1])
         boxes = torch.stack([x, y, z, dims[..., 0], dims[..., 1], dims[..., 2], yaw, vel[..., 0], vel[..., 1]], dim=-1)
