@@ -80,9 +80,7 @@ def main() -> int:
                     "seed": seed,
                     "params": summary["params"],
                     "steps": summary["steps"],
-                    "train_s": round(summary["wall_clock_s"], 1),
                     "final_train_loss": summary["final_train_loss"],
-                    "ms_per_frame": out["ms_per_frame"],
                     "detection": evaluate_detection_official(
                         out["predictions"], dataset, sensors, where / "detection", nusc
                     ),
