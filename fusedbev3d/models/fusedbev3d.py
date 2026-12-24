@@ -175,11 +175,12 @@ class FusedBEV3D(nn.Module):
         if weights:
             w.update(weights)
 
+        # Full precision: the focal loss clamps at 1 - 1e-6, which rounds to 1 in fp16.
         center_t = targets["center"]
-        hm_loss = sigmoid_focal_loss(outputs["center"]["heatmap"], center_t["heatmap"])
+        hm_loss = sigmoid_focal_loss(outputs["center"]["heatmap"].float(), center_t["heatmap"])
 
         mask = center_t["mask"]
-        reg_pred = outputs["center"]["reg"].permute(0, 2, 3, 1)[mask]
+        reg_pred = outputs["center"]["reg"].float().permute(0, 2, 3, 1)[mask]
         reg_true = center_t["reg"].permute(0, 2, 3, 1)[mask]
         losses: dict[str, torch.Tensor] = {"heatmap": hm_loss}
         if reg_pred.numel():
@@ -192,7 +193,7 @@ class FusedBEV3D(nn.Module):
                 losses[name] = zero
 
         losses["occupancy"] = self.occupancy_head.loss(
-            outputs["occupancy"], targets["occupancy"], self.occupancy_class_weights
+            outputs["occupancy"].float(), targets["occupancy"], self.occupancy_class_weights
         )
         total = sum(w[k] * losses[k] for k in losses)
         losses["total"] = total

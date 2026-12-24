@@ -1,0 +1,21 @@
+{
+  "device": "NVIDIA A40",
+  "repeats": 5,
+  "ms_per_frame": {
+    "lidar": {
+      "median": 12.78,
+      "min": 12.64,
+      "max": 12.88
+    },
+    "camera": {
+      "median": 13.89,
+      "min": 13.56,
+      "max": 13.98
+    },
+    "fused": {
+      "median": 17.8,
+      "min": 17.59,
+      "max": 17.85
+    }
+  }
+}

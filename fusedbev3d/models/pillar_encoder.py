@@ -39,7 +39,7 @@ def voxelize(
 
     Args:
         points: ``(N, >=4)`` float tensor of ``x, y, z, intensity[, ...]`` in the
-            ego frame.  Extra columns are ignored.
+            ego frame.  Extra columns are appended to the pillar features.
         grid: Grid geometry; points outside the grid are dropped.
         point_batch: Optional ``(N,)`` long tensor giving the sample index of every
             point.  When given, pillars from different samples never merge and the
@@ -76,7 +76,8 @@ def voxelize(
     if n == 0:
         return empty
 
-    pts = points[:, :4]
+    pts = points
+    width = PILLAR_FEATURES + pts.shape[1] - 4
     ix, iy = ego_to_bev_cell(pts[:, :3], grid)
     inside = (ix >= 0) & (ix < grid.bev_w) & (iy >= 0) & (iy < grid.bev_h)
     if not bool(inside.any()):
@@ -123,11 +124,11 @@ def voxelize(
     zc = 0.5 * (grid.z_range[0] + grid.z_range[1])
     raw = torch.stack(
         [x[point_index], y[point_index], z[point_index], inten[point_index], x[point_index] - xc,
-         y[point_index] - yc, z[point_index] - zc],
+         y[point_index] - yc, z[point_index] - zc, *pts[point_index, 4:].unbind(1)],
         dim=1,
     )
 
-    features = torch.zeros(p * m, PILLAR_FEATURES, dtype=pts.dtype, device=device)
+    features = torch.zeros(p * m, width, dtype=pts.dtype, device=device)
     features.index_put_((pillar_index * m + point_rank,), raw)
     mask_flat = torch.zeros(p * m, dtype=torch.bool, device=device)
     mask_flat.index_put_((pillar_index * m + point_rank,), torch.ones_like(point_rank, dtype=torch.bool))
@@ -142,7 +143,7 @@ def voxelize(
     )
 
     return {
-        "features": features.view(p, m, PILLAR_FEATURES),
+        "features": features.view(p, m, width),
         "mask": mask_flat.view(p, m),
         "coords": coords,
         "num_points": counts[occupied],
@@ -166,11 +167,12 @@ class PillarEncoder(nn.Module):
         self,
         grid: GridConfig,
         cfg: ModelConfig,
-        in_features: int = PILLAR_FEATURES,
+        in_features: int | None = None,
     ) -> None:
         super().__init__()
         self.grid = grid
         self.cfg = cfg
+        in_features = in_features or PILLAR_FEATURES + cfg.point_features - 4
         self.in_features = in_features
         c = cfg.pillar_feat
         self.pfn = nn.Sequential(
@@ -216,7 +218,8 @@ class PillarEncoder(nn.Module):
             # scatter (P, C) into (B, C, H*W) with a single index_add_ over a flat buffer
             ch = torch.arange(c, device=points.device)
             target = (sample[:, None] * c + ch[None, :]) * (self.grid.bev_h * self.grid.bev_w) + flat[:, None]
-            bev = bev.reshape(-1).index_add_(0, target.reshape(-1), feats.reshape(-1)).view(
+            # under autocast the features are half precision
+            bev = bev.to(feats.dtype).reshape(-1).index_add_(0, target.reshape(-1), feats.reshape(-1)).view(
                 n_samples, c, self.grid.bev_h, self.grid.bev_w
             )
         return {

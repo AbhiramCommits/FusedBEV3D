@@ -1,0 +1,15 @@
+seed 0 trained on lidar  tested with lidar        mAP 0.097 NDS 0.141 AMOTA 0.123
+seed 0 trained on camera tested with camera       mAP 0.009 NDS 0.039 AMOTA 0.000
+seed 0 trained on fused  tested with camera+lidar mAP 0.093 NDS 0.143 AMOTA 0.108
+seed 0 trained on fused  tested with lidar        mAP 0.069 NDS 0.119 AMOTA 0.107
+seed 0 trained on fused  tested with camera       mAP 0.000 NDS 0.000 AMOTA 0.000
+seed 1 trained on lidar  tested with lidar        mAP 0.105 NDS 0.147 AMOTA 0.138
+seed 1 trained on camera tested with camera       mAP 0.023 NDS 0.047 AMOTA 0.000
+seed 1 trained on fused  tested with camera+lidar mAP 0.101 NDS 0.155 AMOTA 0.108
+seed 1 trained on fused  tested with lidar        mAP 0.051 NDS 0.126 AMOTA 0.105
+seed 1 trained on fused  tested with camera       mAP 0.000 NDS 0.000 AMOTA 0.000
+seed 2 trained on lidar  tested with lidar        mAP 0.100 NDS 0.148 AMOTA 0.141
+seed 2 trained on camera tested with camera       mAP 0.015 NDS 0.072 AMOTA 0.000
+seed 2 trained on fused  tested with camera+lidar mAP 0.090 NDS 0.147 AMOTA 0.120
+seed 2 trained on fused  tested with lidar        mAP 0.090 NDS 0.142 AMOTA 0.154
+seed 2 trained on fused  tested with camera       mAP 0.000 NDS 0.000 AMOTA 0.000

@@ -1,0 +1,42 @@
+# nuScenes-mini, ten official classes, 51.2 m range. Trained from scratch on the 323
+# mini_train keyframes. Run with: python scripts/run_nuscenes.py
+
+grid:
+  x_range: [-51.2, 51.2]
+  y_range: [-51.2, 51.2]
+  z_range: [-1.0, 3.0]
+  voxel_size: 0.4          # 256 x 256 cells
+  z_voxel_size: 0.5
+
+data:
+  name: nuscenes-mini
+  dataroot: data/nuscenes
+  version: v1.0-mini
+  lidar_sweeps: 10
+  num_cameras: 6
+  image_height: 112        # 1600 x 900 at 1/8
+  image_width: 200
+  occupancy_range: 50.0
+  augment: true
+
+model:
+  num_classes: 10
+  class_names: [car, truck, bus, trailer, construction_vehicle, pedestrian, motorcycle, bicycle, traffic_cone, barrier]
+  point_features: 5
+  depth_bins: 24
+  depth_min: 2.0
+  depth_max: 50.0
+
+train:
+  name: nuscenes
+  epochs: 40
+  lr: 0.002
+  weight_decay: 0.01
+  batch_size: 4
+  amp: true
+  warmup_frac: 0.05
+  grad_clip: 5.0
+  seed: 1234
+  device: auto
+  log_every: 0
+  loss_weights: {heatmap: 1.0, offset: 1.0, z: 1.0, dims: 1.0, rot: 1.0, vel: 0.2, occupancy: 0.0}

@@ -294,8 +294,9 @@ def evaluate_detection(
         primary_threshold: Threshold whose per-class AP defines ``mAP``/``NDS``.
 
     Returns:
-        A metrics dictionary with ``mAP``, ``NDS``, ``mATE``/``mASE``/``mAOE``/
-        ``mAVE``, per-class AP at every threshold, the average TP BEV IoU and
+        A metrics dictionary with ``mAP``, ``NDS``, the mean errors ``mATE``/``mASE``/
+        ``mAOE``/``mAVE`` (lower is better, scaled so that 1 is 2 m, IoU 0, 90 degrees and
+        2 m/s), per-class AP at every threshold, the average TP BEV IoU and
         prediction/ground-truth counts.
     """
     thresholds = list(dist_thresholds)
@@ -368,13 +369,13 @@ def evaluate_detection(
 
     per_class_ap = ap[:, primary_idx]
     m_ap = float(np.nanmean(per_class_ap)) if np.isfinite(per_class_ap).any() else 0.0
-    m_ate = 1.0 - float(np.nanmean(tp_errors["ATE"])) if np.isfinite(tp_errors["ATE"]).any() else 0.0
-    m_ase = 1.0 - float(np.nanmean(tp_errors["ASE"])) if np.isfinite(tp_errors["ASE"]).any() else 0.0
-    m_aoe = 1.0 - float(np.nanmean(tp_errors["AOE"])) if np.isfinite(tp_errors["AOE"]).any() else 0.0
-    m_ave = 1.0 - float(np.nanmean(tp_errors["AVE"])) if np.isfinite(tp_errors["AVE"]).any() else 0.0
+    m_ate = float(np.nanmean(tp_errors["ATE"])) if np.isfinite(tp_errors["ATE"]).any() else 1.0
+    m_ase = float(np.nanmean(tp_errors["ASE"])) if np.isfinite(tp_errors["ASE"]).any() else 1.0
+    m_aoe = float(np.nanmean(tp_errors["AOE"])) if np.isfinite(tp_errors["AOE"]).any() else 1.0
+    m_ave = float(np.nanmean(tp_errors["AVE"])) if np.isfinite(tp_errors["AVE"]).any() else 1.0
     # nuScenes-style NDS with the attribute-error term (AAE) omitted: weights are
     # 5 for mAP and 1 for each of the four TP accuracies, normalised by 9.
-    nds = (5.0 * m_ap + m_ate + m_ase + m_aoe + m_ave) / 9.0
+    nds = (5.0 * m_ap + sum(1.0 - min(1.0, e) for e in (m_ate, m_ase, m_aoe, m_ave))) / 9.0
 
     result: dict[str, Any] = {
         "mAP": m_ap,

@@ -353,6 +353,7 @@ def occupancy_from_points(
     points: np.ndarray,
     grid: GridConfig,
     cfg: DataConfig,
+    origin: np.ndarray | None = None,
 ) -> np.ndarray:
     """Derive the 3-class occupancy volume from the *actual* lidar returns.
 
@@ -365,6 +366,7 @@ def occupancy_from_points(
         points: ``(N, 4)`` lidar returns ``x y z intensity`` in the ego frame.
         grid: Grid geometry.
         cfg: Data configuration (``occupancy_range``, ``occupancy_step``).
+        origin: Lidar position in the ego frame; defaults to the synthetic sensor.
 
     Returns:
         ``(num_z, bev_h, bev_w)`` uint8 array with values in ``{0, 1, 2}``.
@@ -375,7 +377,8 @@ def occupancy_from_points(
     if points.shape[0] == 0:
         return np.full((nz, nh, nw), 2, dtype=np.uint8)
 
-    origin = np.array([0.0, 0.0, LIDAR_HEIGHT], dtype=np.float64)
+    if origin is None:
+        origin = np.array([0.0, 0.0, LIDAR_HEIGHT], dtype=np.float64)
     rel = points[:, :3].astype(np.float64) - origin
     dist = np.linalg.norm(rel, axis=1)
     keep = dist > 1e-3
@@ -823,12 +826,12 @@ def collate_fn(batch: Sequence[dict[str, Any]]) -> dict[str, Any]:
         batch: Sequence of sample dictionaries produced by the dataset.
 
     Returns:
-        A batch dictionary with ``points (N,4)``, ``point_batch (N,)``,
+        A batch dictionary with ``points (N,D)``, ``point_batch (N,)``,
         ``images (B,S,3,h,w)``, ``intrinsics (B,S,3,3)``, ``extrinsics (B,S,4,4)``,
         ``boxes`` (list of ``(Mi, 11)``), ``occupancy (B,Z,H,W)``,
         ``scene_id (B,)``, ``frame_id (B,)`` and ``tokens`` (list of str).
     """
-    points = [torch.as_tensor(s["points"], dtype=torch.float32).reshape(-1, 4) for s in batch]
+    points = [torch.as_tensor(s["points"], dtype=torch.float32) for s in batch]
     counts = torch.tensor([p.shape[0] for p in points], dtype=torch.long)
     return {
         "points": torch.cat(points, dim=0),

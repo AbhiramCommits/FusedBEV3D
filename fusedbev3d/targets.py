@@ -74,7 +74,7 @@ def build_center_targets(
     boxes: Sequence[torch.Tensor] | torch.Tensor,
     grid: GridConfig,
     num_classes: int,
-    max_objects: int = 64,
+    max_objects: int = 256,
 ) -> dict[str, torch.Tensor]:
     """Render heatmap + regression targets for a batch of box sets.
 
