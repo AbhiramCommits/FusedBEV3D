@@ -1,0 +1,903 @@
+{
+  "device": "NVIDIA A40",
+  "config": {
+    "grid": {
+      "x_range": [
+        -51.2,
+        51.2
+      ],
+      "y_range": [
+        -51.2,
+        51.2
+      ],
+      "z_range": [
+        -1.0,
+        3.0
+      ],
+      "voxel_size": 0.4,
+      "z_voxel_size": 0.5,
+      "bev_stride": 1
+    },
+    "model": {
+      "num_classes": 10,
+      "class_names": [
+        "car",
+        "truck",
+        "bus",
+        "trailer",
+        "construction_vehicle",
+        "pedestrian",
+        "motorcycle",
+        "bicycle",
+        "traffic_cone",
+        "barrier"
+      ],
+      "point_features": 5,
+      "pillar_feat": 64,
+      "max_points_per_pillar": 32,
+      "max_pillars": 0,
+      "camera_context": 48,
+      "depth_bins": 24,
+      "depth_min": 2.0,
+      "depth_max": 50.0,
+      "fuse_channels": 64,
+      "bev_backbone_channels": 64,
+      "head_width": 64,
+      "reg_channels": 10,
+      "occupancy_classes": 3
+    },
+    "data": {
+      "name": "nuscenes-mini",
+      "num_scenes": 40,
+      "val_scenes": 10,
+      "frames_per_scene": 20,
+      "seed": 1234,
+      "min_actors": 3,
+      "max_actors": 8,
+      "num_beams": 32,
+      "num_azimuth": 192,
+      "max_range": 50.0,
+      "range_noise": 0.02,
+      "dropout": 0.08,
+      "elevation_min_deg": -25.0,
+      "elevation_max_deg": 3.0,
+      "image_height": 112,
+      "image_width": 200,
+      "camera_fov": 90.0,
+      "occupancy_range": 50.0,
+      "occupancy_step": 0.35,
+      "cache_dir": "data/cache",
+      "augment": true,
+      "lidar_sweeps": 10,
+      "num_cameras": 6,
+      "dataroot": "data/nuscenes",
+      "version": "v1.0-mini"
+    },
+    "train": {
+      "epochs": 40,
+      "lr": 0.002,
+      "weight_decay": 0.01,
+      "batch_size": 4,
+      "amp": true,
+      "modalities": [
+        "camera",
+        "lidar"
+      ],
+      "warmup_frac": 0.05,
+      "grad_clip": 5.0,
+      "num_workers": 0,
+      "seed": 2,
+      "name": "nuscenes_fused_s2",
+      "out": null,
+      "device": "auto",
+      "log_every": 0,
+      "eval_every": 0,
+      "max_steps": 0,
+      "loss_weights": {
+        "heatmap": 1.0,
+        "offset": 1.0,
+        "z": 1.0,
+        "dims": 1.0,
+        "rot": 1.0,
+        "vel": 0.2,
+        "occupancy": 0.0
+      }
+    }
+  },
+  "train_frames": 323,
+  "val_frames": 81,
+  "gt_boxes_per_class": [
+    2056,
+    122,
+    41,
+    0,
+    0,
+    1260,
+    233,
+    44,
+    37,
+    0
+  ],
+  "runs": [
+    {
+      "trained_on": "lidar",
+      "tested_with": "lidar",
+      "seed": 0,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 506.5,
+      "final_train_loss": 6.726462493708104,
+      "ms_per_frame": 23.028414926411195,
+      "detection": {
+        "mAP": 0.09744730607718712,
+        "NDS": 0.14084967177753394,
+        "trans_err": 0.8574026873422099,
+        "scale_err": 0.6343568602313987,
+        "orient_err": 1.303128405039813,
+        "vel_err": 1.3114246820528765,
+        "attr_err": 0.5869802650369875,
+        "AP_per_class": {
+          "car": 0.44684278122747084,
+          "truck": 0.029732996375012765,
+          "bus": 0.09726485044221257,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.40063243272717497,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.1233212272639438,
+        "amotp": 1.4430931889042713,
+        "recall": 0.37946860630224294,
+        "mota": 0.12398180135856902,
+        "motp": 0.9364379256463241,
+        "ids": 74.0,
+        "frag": 58.0,
+        "tp": 1367.0,
+        "fp": 1652.0,
+        "fn": 2228.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.3127988648054057,
+          "motorcycle": 0.0,
+          "pedestrian": 0.3032154552999963,
+          "trailer": NaN,
+          "truck": 0.12391304347826086
+        }
+      }
+    },
+    {
+      "trained_on": "camera",
+      "tested_with": "camera",
+      "seed": 0,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 551.2,
+      "final_train_loss": 9.225495203041737,
+      "ms_per_frame": 25.72877613114722,
+      "detection": {
+        "mAP": 0.009055139560889732,
+        "NDS": 0.03895159926062189,
+        "trans_err": 1.0640164038169841,
+        "scale_err": 0.8285503004644224,
+        "orient_err": 1.121496706536731,
+        "vel_err": 0.9411493859536226,
+        "attr_err": 0.8860600187801848,
+        "AP_per_class": {
+          "car": 0.04652169809196836,
+          "truck": 0.0,
+          "bus": 0.0,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.008580993174572395,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.03544870434235657,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.0,
+        "amotp": 1.9647163896193955,
+        "recall": 0.12025962693121124,
+        "mota": 0.0,
+        "motp": 1.7250293993817312,
+        "ids": 610.0,
+        "frag": 341.0,
+        "tp": 715.0,
+        "fp": 15574.0,
+        "fn": 2344.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.0,
+          "motorcycle": 0.0,
+          "pedestrian": 0.0,
+          "trailer": NaN,
+          "truck": 0.0
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "camera+lidar",
+      "seed": 0,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 729.3,
+      "final_train_loss": 5.619860160497971,
+      "ms_per_frame": 33.39221448074152,
+      "detection": {
+        "mAP": 0.09329144468997684,
+        "NDS": 0.1434488201790976,
+        "trans_err": 0.8006285016474195,
+        "scale_err": 0.6354018798560274,
+        "orient_err": 1.1750353211285411,
+        "vel_err": 1.3108735401350566,
+        "attr_err": 0.5959386401554612,
+        "AP_per_class": {
+          "car": 0.46003039805397283,
+          "truck": 0.030111804524697156,
+          "bus": 0.027867094045881308,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.41421389167864175,
+          "motorcycle": 0.0006912585965753744,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.10814294376468643,
+        "amotp": 1.3888382335171678,
+        "recall": 0.5035085397368888,
+        "mota": 0.09004244408000861,
+        "motp": 0.928293226637538,
+        "ids": 94.0,
+        "frag": 57.0,
+        "tp": 1481.0,
+        "fp": 3866.0,
+        "fn": 2094.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.3302394632190866,
+          "motorcycle": 0.0,
+          "pedestrian": 0.31861819936903196,
+          "trailer": NaN,
+          "truck": 0.0
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "lidar",
+      "seed": 0,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 729.3,
+      "final_train_loss": 5.619860160497971,
+      "ms_per_frame": 26.287384975103684,
+      "detection": {
+        "mAP": 0.06932015685397058,
+        "NDS": 0.11887330618627537,
+        "trans_err": 0.8438042723716794,
+        "scale_err": 0.6838145332463773,
+        "orient_err": 1.0989215017883776,
+        "vel_err": 1.720758849710054,
+        "attr_err": 0.6302489167890425,
+        "AP_per_class": {
+          "car": 0.18319340407052354,
+          "truck": 0.05966639102144433,
+          "bus": 0.047406167760062096,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.40293560568767584,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.10700213377946888,
+        "amotp": 1.5617361993929775,
+        "recall": 0.3655145779770521,
+        "mota": 0.1229026875799785,
+        "motp": 0.7428600632216092,
+        "ids": 57.0,
+        "frag": 39.0,
+        "tp": 1050.0,
+        "fp": 7130.0,
+        "fn": 2562.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.075,
+          "car": 0.17781605171061038,
+          "motorcycle": 0.0,
+          "pedestrian": 0.2452063663508183,
+          "trailer": NaN,
+          "truck": 0.14399038461538466
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "camera",
+      "seed": 0,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 729.3,
+      "final_train_loss": 5.619860160497971,
+      "ms_per_frame": 25.290939542982315,
+      "detection": {
+        "mAP": 2.0541041409148583e-05,
+        "NDS": 1.0270520704574292e-05,
+        "trans_err": 1.0,
+        "scale_err": 1.0,
+        "orient_err": 1.0,
+        "vel_err": 1.0,
+        "attr_err": 1.0,
+        "AP_per_class": {
+          "car": 0.0,
+          "truck": 0.0,
+          "bus": 0.0,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.00020541041409148582,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.0,
+        "amotp": 2.0,
+        "recall": 0.0,
+        "mota": 0.0,
+        "motp": 2.0,
+        "ids": 0.0,
+        "frag": 0.0,
+        "tp": 0.0,
+        "fp": 0.0,
+        "fn": 3669.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.0,
+          "motorcycle": 0.0,
+          "pedestrian": 0.0,
+          "trailer": NaN,
+          "truck": 0.0
+        }
+      }
+    },
+    {
+      "trained_on": "lidar",
+      "tested_with": "lidar",
+      "seed": 1,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 488.6,
+      "final_train_loss": 6.571738643410765,
+      "ms_per_frame": 13.097907290046598,
+      "detection": {
+        "mAP": 0.10528128671899206,
+        "NDS": 0.1469400516278816,
+        "trans_err": 0.7683098486019663,
+        "scale_err": 0.6784324894129788,
+        "orient_err": 1.1662238539655716,
+        "vel_err": 0.9705146491169927,
+        "attr_err": 0.6397489301842065,
+        "AP_per_class": {
+          "car": 0.4465847415084673,
+          "truck": 0.09205761268025162,
+          "bus": 0.09432041257885462,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.4197790381357775,
+          "motorcycle": 7.106228656954672e-05,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.1377287106041337,
+        "amotp": 1.3975564716792717,
+        "recall": 0.4405253375980898,
+        "mota": 0.1350515253007775,
+        "motp": 0.9224522263902801,
+        "ids": 89.0,
+        "frag": 57.0,
+        "tp": 1403.0,
+        "fp": 1905.0,
+        "fn": 2177.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.29237237299663643,
+          "motorcycle": 0.0,
+          "pedestrian": 0.30028194191021707,
+          "trailer": NaN,
+          "truck": 0.23371794871794874
+        }
+      }
+    },
+    {
+      "trained_on": "camera",
+      "tested_with": "camera",
+      "seed": 1,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 433.0,
+      "final_train_loss": 9.523533303060649,
+      "ms_per_frame": 14.02383674809962,
+      "detection": {
+        "mAP": 0.02340086540109545,
+        "NDS": 0.04748808836266592,
+        "trans_err": 1.0272834017209846,
+        "scale_err": 0.8157668165283389,
+        "orient_err": 1.1078683798371942,
+        "vel_err": 0.9436503215044751,
+        "attr_err": 0.8827063053460039,
+        "AP_per_class": {
+          "car": 0.05291631030006422,
+          "truck": 0.0,
+          "bus": 0.0,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.009960960635198433,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.17113138307569184,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.0,
+        "amotp": 1.963457125954296,
+        "recall": 0.12126751980499695,
+        "mota": 0.0,
+        "motp": 1.7313293075321494,
+        "ids": 592.0,
+        "frag": 332.0,
+        "tp": 725.0,
+        "fp": 13805.0,
+        "fn": 2352.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.0,
+          "motorcycle": 0.0,
+          "pedestrian": 0.0,
+          "trailer": NaN,
+          "truck": 0.0
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "camera+lidar",
+      "seed": 1,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 515.9,
+      "final_train_loss": 5.729401176358446,
+      "ms_per_frame": 18.789050019817587,
+      "detection": {
+        "mAP": 0.10141206278759118,
+        "NDS": 0.15472198610160215,
+        "trans_err": 0.7081036733350775,
+        "scale_err": 0.6157681571205018,
+        "orient_err": 1.2199394704604591,
+        "vel_err": 1.5223167037951952,
+        "attr_err": 0.6359686224663552,
+        "AP_per_class": {
+          "car": 0.44261734964550137,
+          "truck": 0.04259577538537934,
+          "bus": 0.09795753078920895,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.4309499720558222,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.10819855853927711,
+        "amotp": 1.324527404749279,
+        "recall": 0.5377807696261557,
+        "mota": 0.09540984469656234,
+        "motp": 0.6406299907516119,
+        "ids": 84.0,
+        "frag": 48.0,
+        "tp": 1562.0,
+        "fp": 3825.0,
+        "fn": 2023.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.3103241941650142,
+          "motorcycle": 0.0,
+          "pedestrian": 0.3388671570706484,
+          "trailer": NaN,
+          "truck": 0.0
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "lidar",
+      "seed": 1,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 515.9,
+      "final_train_loss": 5.729401176358446,
+      "ms_per_frame": 12.841875170484002,
+      "detection": {
+        "mAP": 0.05057887824761516,
+        "NDS": 0.126296284760027,
+        "trans_err": 0.7137353143405619,
+        "scale_err": 0.6448836116131192,
+        "orient_err": 1.2037030586823567,
+        "vel_err": 1.720253076839632,
+        "attr_err": 0.6313126176841248,
+        "AP_per_class": {
+          "car": 0.16520920432793576,
+          "truck": 0.060090863313578394,
+          "bus": 0.05375799373350953,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.2267307211011278,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.10500888707742335,
+        "amotp": 1.716136153562215,
+        "recall": 0.22043452162748076,
+        "mota": 0.1122799441507576,
+        "motp": 0.7277106373613083,
+        "ids": 32.0,
+        "frag": 17.0,
+        "tp": 966.0,
+        "fp": 912.0,
+        "fn": 2671.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.16785057679845855,
+          "motorcycle": 0.0,
+          "pedestrian": 0.2912461170714556,
+          "trailer": NaN,
+          "truck": 0.17095662859462607
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "camera",
+      "seed": 1,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 515.9,
+      "final_train_loss": 5.729401176358446,
+      "ms_per_frame": 13.382629111961082,
+      "detection": {
+        "mAP": 0.0,
+        "NDS": 0.0,
+        "trans_err": 1.0,
+        "scale_err": 1.0,
+        "orient_err": 1.0,
+        "vel_err": 1.0,
+        "attr_err": 1.0,
+        "AP_per_class": {
+          "car": 0.0,
+          "truck": 0.0,
+          "bus": 0.0,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.0,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.0,
+        "amotp": 2.0,
+        "recall": 0.0,
+        "mota": 0.0,
+        "motp": 2.0,
+        "ids": 0.0,
+        "frag": 0.0,
+        "tp": 0.0,
+        "fp": 0.0,
+        "fn": 3669.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.0,
+          "motorcycle": 0.0,
+          "pedestrian": 0.0,
+          "trailer": NaN,
+          "truck": 0.0
+        }
+      }
+    },
+    {
+      "trained_on": "lidar",
+      "tested_with": "lidar",
+      "seed": 2,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 481.3,
+      "final_train_loss": 6.661540826161702,
+      "ms_per_frame": 29.414327056319625,
+      "detection": {
+        "mAP": 0.09961819261544443,
+        "NDS": 0.14803648520491644,
+        "trans_err": 0.7751980014042353,
+        "scale_err": 0.6161656702699105,
+        "orient_err": 1.2199555745587043,
+        "vel_err": 1.4332866155876045,
+        "attr_err": 0.626362439353912,
+        "AP_per_class": {
+          "car": 0.4431214138023932,
+          "truck": 0.043232488511129284,
+          "bus": 0.11125064250656871,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.39857738133435305,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.1406791141416217,
+        "amotp": 1.378926781973581,
+        "recall": 0.4595151767221482,
+        "mota": 0.14221518938086156,
+        "motp": 0.7201924153404092,
+        "ids": 88.0,
+        "frag": 58.0,
+        "tp": 1411.0,
+        "fp": 3797.0,
+        "fn": 2170.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.30705154427333975,
+          "motorcycle": 0.0,
+          "pedestrian": 0.2975929935175669,
+          "trailer": NaN,
+          "truck": 0.23943014705882354
+        }
+      }
+    },
+    {
+      "trained_on": "camera",
+      "tested_with": "camera",
+      "seed": 2,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 615.8,
+      "final_train_loss": 9.61817756699927,
+      "ms_per_frame": 15.949405269858278,
+      "detection": {
+        "mAP": 0.014992065425053856,
+        "NDS": 0.07223071436031729,
+        "trans_err": 1.082760270602485,
+        "scale_err": 0.7972208600985793,
+        "orient_err": 1.1426782850261132,
+        "vel_err": 0.8042713495348581,
+        "attr_err": 0.7511609738886589,
+        "AP_per_class": {
+          "car": 0.034855859121789366,
+          "truck": 0.0,
+          "bus": 0.0,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.003969318615325168,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.11109547651342402,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.0,
+        "amotp": 1.9604081118524803,
+        "recall": 0.1432592674084933,
+        "mota": 0.0,
+        "motp": 1.6245290071886433,
+        "ids": 653.0,
+        "frag": 286.0,
+        "tp": 769.0,
+        "fp": 19121.0,
+        "fn": 2247.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.0,
+          "motorcycle": 0.0,
+          "pedestrian": 0.0,
+          "trailer": NaN,
+          "truck": 0.0
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "camera+lidar",
+      "seed": 2,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 868.3,
+      "final_train_loss": 5.748841150307361,
+      "ms_per_frame": 41.1809844735228,
+      "detection": {
+        "mAP": 0.09026298481196748,
+        "NDS": 0.14725834765183002,
+        "trans_err": 0.7247133833096704,
+        "scale_err": 0.6287790016805345,
+        "orient_err": 1.1043485876474977,
+        "vel_err": 1.368418918480423,
+        "attr_err": 0.6252390625513324,
+        "AP_per_class": {
+          "car": 0.4571758882304788,
+          "truck": 0.05290175049999545,
+          "bus": 0.031170382638979748,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.3613818267502209,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.12037176379023538,
+        "amotp": 1.3503391456930378,
+        "recall": 0.48199881573947806,
+        "mota": 0.11104479671932277,
+        "motp": 0.6578228633918807,
+        "ids": 88.0,
+        "frag": 60.0,
+        "tp": 1531.0,
+        "fp": 4075.0,
+        "fn": 2050.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.35195041616352996,
+          "motorcycle": 0.0,
+          "pedestrian": 0.31778016657788233,
+          "trailer": NaN,
+          "truck": 0.05250000000000001
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "lidar",
+      "seed": 2,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 868.3,
+      "final_train_loss": 5.748841150307361,
+      "ms_per_frame": 28.247285772252965,
+      "detection": {
+        "mAP": 0.08958275355194956,
+        "NDS": 0.1416054905574802,
+        "trans_err": 0.7674049677110177,
+        "scale_err": 0.6286304832079046,
+        "orient_err": 1.1612140665993769,
+        "vel_err": 1.6224139512743356,
+        "attr_err": 0.6358234112660235,
+        "AP_per_class": {
+          "car": 0.39165153426237675,
+          "truck": 0.08049421878819568,
+          "bus": 0.02963871986860042,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.39404306260032274,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.15399797823885766,
+        "amotp": 1.3442389167064788,
+        "recall": 0.44816800889136754,
+        "mota": 0.14116877958486387,
+        "motp": 0.6329373702564809,
+        "ids": 81.0,
+        "frag": 60.0,
+        "tp": 1388.0,
+        "fp": 3101.0,
+        "fn": 2200.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.3375828910478032,
+          "motorcycle": 0.0,
+          "pedestrian": 0.3254984103927434,
+          "trailer": NaN,
+          "truck": 0.2609065679925995
+        }
+      }
+    },
+    {
+      "trained_on": "fused",
+      "tested_with": "camera",
+      "seed": 2,
+      "params": 453164,
+      "steps": 3240,
+      "train_s": 868.3,
+      "final_train_loss": 5.748841150307361,
+      "ms_per_frame": 26.521288318398557,
+      "detection": {
+        "mAP": 0.0,
+        "NDS": 0.0,
+        "trans_err": 1.0,
+        "scale_err": 1.0,
+        "orient_err": 1.0,
+        "vel_err": 1.0,
+        "attr_err": 1.0,
+        "AP_per_class": {
+          "car": 0.0,
+          "truck": 0.0,
+          "bus": 0.0,
+          "trailer": 0.0,
+          "construction_vehicle": 0.0,
+          "pedestrian": 0.0,
+          "motorcycle": 0.0,
+          "bicycle": 0.0,
+          "traffic_cone": 0.0,
+          "barrier": 0.0
+        }
+      },
+      "tracking": {
+        "amota": 0.0,
+        "amotp": 2.0,
+        "recall": 0.0,
+        "mota": 0.0,
+        "motp": 2.0,
+        "ids": 0.0,
+        "frag": 0.0,
+        "tp": 0.0,
+        "fp": 0.0,
+        "fn": 3669.0,
+        "amota_per_class": {
+          "bicycle": 0.0,
+          "bus": 0.0,
+          "car": 0.0,
+          "motorcycle": 0.0,
+          "pedestrian": 0.0,
+          "trailer": NaN,
+          "truck": 0.0
+        }
+      }
+    }
+  ]
+}
