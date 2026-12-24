@@ -269,7 +269,10 @@ def train(cfg: Config, num_scenes: int | None = None, verbose: bool = True) -> d
     device = pick_device(cfg.train.device)
     distributed, rank, world = init_distributed(device)
     set_seed(cfg.train.seed + rank)
-    torch.set_num_threads(max(1, (os.cpu_count() or 4) // max(world, 1)))
+    # os.cpu_count() is the host's core count, which in a container can be far more than this
+    # process may use, and too many threads are much slower than too few.
+    if "OMP_NUM_THREADS" not in os.environ:
+        torch.set_num_threads(max(1, min(os.cpu_count() or 4, 16) // max(world, 1)))
 
     train_loader, val_loader = build_dataloaders(cfg, rank, world, num_scenes)
     modalities = normalize_modalities(cfg.train.modalities)
